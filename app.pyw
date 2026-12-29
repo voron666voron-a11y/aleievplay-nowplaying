@@ -1,6 +1,6 @@
 import tkinter as tk, threading, json, asyncio
 from http.server import BaseHTTPRequestHandler,HTTPServer
-state={"title":"Ничего не играет","artist":"","playing":False,"size":28,"bg":"#14161A","fg":"#F2E8D5","accent":"#D98E4A","radius":16,"opacity":0.92,"cover":""}
+state={"title":"Ничего не играет","artist":"","playing":False,"size":28,"bg":"#14161A","fg":"#F2E8D5","accent":"#D98E4A","radius":16,"opacity":0.92,"cover":"","visible":8,"fade":1}
 async def poll():
     try:
         from winsdk.windows.media.control import GlobalSystemMediaTransportControlsSessionManager as Mgr
@@ -19,7 +19,7 @@ async def poll():
             await asyncio.sleep(1)
     except Exception as e: state['title']="Ошибка медиа: "+str(e)
 threading.Thread(target=lambda:asyncio.run(poll()),daemon=True).start()
-HTML="""<!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent;font-family:Segoe UI}.card{display:inline-flex;gap:14px;align-items:center;padding:14px 20px}.dot{width:14px;height:14px;border-radius:50%}.t{font-weight:700}.a{opacity:.75;font-size:.65em}</style><div class=card id=c><img id=cover style="width:64px;height:64px;border-radius:10px;object-fit:cover"><div class=dot id=d></div><div><div class=t id=t></div><div class=a id=a></div></div></div><script>async function u(){let s=await(await fetch('/state')).json();c.style.background=s.bg;c.style.color=s.fg;c.style.borderRadius=s.radius+'px';c.style.opacity=s.opacity;c.style.fontSize=s.size+'px';d.style.background=s.accent;t.textContent=(s.playing?'▶ ':'⏸ ')+s.title;a.textContent=s.artist;cover.src=s.cover;cover.style.display=s.cover?'block':'none'}setInterval(u,1000);u()</script>"""
+HTML="""<!doctype html><meta charset=utf-8><style>body{margin:0;background:transparent;font-family:Segoe UI}.card{display:inline-flex;gap:14px;align-items:center;padding:14px 20px}.dot{width:14px;height:14px;border-radius:50%}.t{font-weight:700}.a{opacity:.75;font-size:.65em}</style><div class=card id=c><img id=cover style="width:64px;height:64px;border-radius:10px;object-fit:cover"><div class=dot id=d></div><div><div class=t id=t></div><div class=a id=a></div></div></div><script>async function u(){let s=await(await fetch('/state')).json();c.style.background=s.bg;c.style.color=s.fg;c.style.borderRadius=s.radius+'px';c.style.opacity=s.opacity;c.style.fontSize=s.size+'px';d.style.background=s.accent;t.textContent=(s.playing?'▶ ':'⏸ ')+s.title;a.textContent=s.artist;cover.src=s.cover;cover.style.display=s.cover?'block':'none'}let last='',timer;async function u2(){await u();let key=t.textContent+a.textContent;if(key!==last){last=key;c.style.transition='opacity .3s';c.style.opacity=window._op||1;clearTimeout(timer);let s=await(await fetch('/state')).json();window._op=s.opacity;if(s.visible>0)timer=setTimeout(()=>{c.style.transition='opacity '+s.fade+'s';c.style.opacity=0},s.visible*1000)}}setInterval(u2,1000);u2()</script>"""
 class H(BaseHTTPRequestHandler):
     def do_GET(s):
         if s.path=='/state': body=json.dumps(state).encode(); ct='application/json'
@@ -38,7 +38,7 @@ tk.Button(root,text="Копировать ссылку для Streamlabs",bg="#D
 def slider(label,key,frm,to):
     tk.Label(root,text=label,bg="#14161A",fg="#F2E8D5").pack()
     sc=tk.Scale(root,from_=frm,to=to,orient="horizontal",length=340,bg="#14161A",fg="#F2E8D5",highlightthickness=0,command=lambda v:state.update({key:float(v) if key=='opacity' else int(float(v))})); sc.set(state[key]); sc.pack()
-slider("Размер текста","size",16,48); slider("Скругление","radius",0,40); slider("Прозрачность","opacity",0.3,1)
+slider("Размер текста","size",16,48); slider("Скругление","radius",0,40); slider("Прозрачность","opacity",0.3,1); slider("Видимо секунд (0 всегда)","visible",0,30); slider("Затухание секунд","fade",0,5)
 for name,key in [("Тёмная","bg"),("Кремовая","fg"),("Янтарь","accent")]:
     tk.Label(root,text=name+" "+state[key],bg="#14161A",fg="#F2E8D5").pack()
 def tick():
