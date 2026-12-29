@@ -37,7 +37,7 @@ def copy_url():
 tk.Button(root,text="Копировать ссылку для Streamlabs",bg="#D98E4A",font=("Segoe UI",11,"bold"),command=copy_url).pack(pady=6)
 def slider(label,key,frm,to):
     tk.Label(root,text=label,bg="#14161A",fg="#F2E8D5").pack()
-    sc=tk.Scale(root,from_=frm,to=to,orient="horizontal",length=340,bg="#14161A",fg="#F2E8D5",highlightthickness=0,command=lambda v:state.update({key:float(v) if key=='opacity' else int(float(v))})); sc.set(state[key]); sc.pack()
+    sc=tk.Scale(root,from_=frm,to=to,resolution=0.01 if key in ("opacity","fade") else 1,orient="horizontal",length=340,bg="#14161A",fg="#F2E8D5",highlightthickness=0,command=lambda v:state.update({key:float(v) if key=='opacity' else int(float(v))})); sc.set(state[key]); sc.pack()
 slider("Размер текста","size",16,48); slider("Скругление","radius",0,40); slider("Прозрачность","opacity",0.3,1); slider("Видимо секунд (0 всегда)","visible",0,30); slider("Затухание секунд","fade",0,5)
 for name,key in [("Тёмная","bg"),("Кремовая","fg"),("Янтарь","accent")]:
     tk.Label(root,text=name+" "+state[key],bg="#14161A",fg="#F2E8D5").pack()
