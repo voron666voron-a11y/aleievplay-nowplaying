@@ -30,12 +30,17 @@ threading.Thread(target=lambda:HTTPServer(('127.0.0.1',8766),H).serve_forever(),
 root=tk.Tk(); root.title("AleievPlay Now Playing"); root.geometry("440x520"); root.configure(bg="#14161A")
 tk.Label(root,text="СЕЙЧАС ИГРАЕТ",bg="#14161A",fg="#F2E8D5",font=("Segoe UI",16,"bold")).pack(pady=10)
 tk.Label(root,text="Источник в Streamlabs/OBS:\nhttp://127.0.0.1:8766/",bg="#14161A",fg="#D98E4A").pack()
-now=tk.Label(root,text="",bg="#14161A",fg="#F2E8D5",wraplength=400); now.pack(pady=10)
+now=tk.Label(root,text="",bg="#14161A",fg="#F2E8D5",wraplength=400); now.pack(pady=6)
+preview=tk.Label(root,text="Предпросмотр плашки",bg=state['bg'],fg=state['fg'],font=("Segoe UI",14,"bold"),padx=18,pady=14); preview.pack(pady=8)
+def copy_url():
+    root.clipboard_clear(); root.clipboard_append("http://127.0.0.1:8766/"); now.config(text="Ссылка скопирована")
+tk.Button(root,text="Копировать ссылку для Streamlabs",bg="#D98E4A",font=("Segoe UI",11,"bold"),command=copy_url).pack(pady=6)
 def slider(label,key,frm,to):
     tk.Label(root,text=label,bg="#14161A",fg="#F2E8D5").pack()
     sc=tk.Scale(root,from_=frm,to=to,orient="horizontal",length=340,bg="#14161A",fg="#F2E8D5",highlightthickness=0,command=lambda v:state.update({key:float(v) if key=='opacity' else int(float(v))})); sc.set(state[key]); sc.pack()
 slider("Размер текста","size",16,48); slider("Скругление","radius",0,40); slider("Прозрачность","opacity",0.3,1)
 for name,key in [("Тёмная","bg"),("Кремовая","fg"),("Янтарь","accent")]:
     tk.Label(root,text=name+" "+state[key],bg="#14161A",fg="#F2E8D5").pack()
-def tick(): now.config(text=state['title']+" — "+state['artist']); root.after(1000,tick)
+def tick():
+    now.config(text=state['title']+' — '+state['artist']); preview.config(text=('▶ ' if state['playing'] else '⏸ ')+state['title']+'\n'+state['artist'],font=('Segoe UI',max(10,int(state['size']*0.6)),'bold')); root.after(500,tick)
 tick(); root.mainloop()
