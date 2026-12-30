@@ -1,6 +1,7 @@
 name: Build exe
 on: [push, workflow_dispatch]
-permissions: {contents: write}
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -8,11 +9,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install pyinstaller winsdk
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python -m py_compile app.pyw
       - run: python tests.py
-      - run: pyinstaller --onefile --noconsole --name AleievPlayNowPlaying app.pyw
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: AleievPlayNowPlaying v1.0.${{ github.run_number }}
-          files: dist/AleievPlayNowPlaying.exe
+      - run: pyinstaller --onefile --noconsole --name AleievPlayNowPlaying --collect-all customtkinter --collect-all pystray app.pyw
+      - uses: actions/upload-artifact@v4
+        with: {name: AleievPlayNowPlaying, path: dist/AleievPlayNowPlaying.exe}
+      - name: Publish release with exe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(grep -oE 'VERSION = "[0-9.]+"' app.pyw | grep -oE '[0-9.]+' | head -1)
+          TAG="v$VERSION"
+          NOTES="AleievPlay Now Playing $VERSION — полностью новый чёрно-болотный интерфейс как у лампы: разделы Плашка / Оформление / Настройки, живой предпросмотр, микроконтроль размера, ширины, скругления, прозрачности, видимости и анимаций, 8 тем, свои цвета по HEX, свои пресеты, журнал, трей при закрытии и автозапуск с Windows. Скачай AleievPlayNowPlaying.exe и запусти, в Streamlabs/OBS добавь Browser Source http://127.0.0.1:8766/ . Настройки старой версии подхватятся сами."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/AleievPlayNowPlaying.exe --clobber
+          else
+            gh release create "$TAG" dist/AleievPlayNowPlaying.exe --title "AleievPlay Now Playing $VERSION" --notes "$NOTES"
+          fi
